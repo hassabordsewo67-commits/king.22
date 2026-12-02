@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI & Agentic Finance Dual-Sandbox | ระบบการเงินอัจฉริยะ 2 มุมมอง</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: IBM Plex Sans Thai, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['IBM Plex Sans Thai', 'Prompt', 'sans-serif'],
+                        heading: ['Prompt', 'IBM Plex Sans Thai', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'flow': 'dash 1.2s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        dash: {
+                            '0%': { strokeDashoffset: '24' },
+                            '100%': { strokeDashoffset: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        /* Custom Range Slider for Clean Light FinTech UI */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #4f46e5;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].emerald-slider::-webkit-slider-thumb {
+            background-color: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.45);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .fintech-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Top Navigation & Dual Mode Switcher -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Brand & Title -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div id="brand-icon-box" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center shadow-md shadow-indigo-500/20 text-white shrink-0 transition-all duration-300">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-heading text-base sm:text-lg font-bold tracking-tight text-slate-900">AI & Agentic Finance Dual-Sandbox</h1>
+                                <span class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Interactive 2 Modes</span>
+                            </div>
+                            <p class="text-xs text-slate-500">เปรียบเทียบนวัตกรรม AI ทางการเงินทั้งมุมมองบุคคลและภาคธุรกิจ</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Reset Button -->
+                    <button onclick="resetAllSandboxes()" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="รีเซ็ตค่าจำลองทั้งหมด">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- TOP MODE SWITCHER (2 PERSPECTIVES) -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/80 w-full lg:w-auto">
+                        <button id="mode-btn-personal" onclick="switchMode('personal')" class="flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all duration-200">
+                            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">โหมด 1: บุคคลและนักลงทุน</span>
+                        </button>
+                        <button id="mode-btn-business" onclick="switchMode('business')" class="flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200">
+                            <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">โหมด 2: ธุรกิจ SME & สถาบัน</span>
+                        </button>
+                    </div>
+
+                    <!-- Desktop Reset Button -->
+                    <button onclick="resetAllSandboxes()" class="hidden lg:flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600 hover:text-slate-900 transition shrink-0" title="รีเซ็ตค่าจำลองทั้งหมด">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>รีเซ็ต</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ======================================================================= -->
+        <!-- MODE 1: PERSONAL FINANCE & WEALTH AI                                    -->
+        <!-- ======================================================================= -->
+        <div id="mode-personal" class="space-y-6">
+            <!-- Mode 1 Sub-Navigation Tabs -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div class="flex flex-wrap gap-2">
+                    <button id="p-tab-btn-1" onclick="switchPersonalTab(1)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs transition">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                        <span>1.1 Agentic Wealth & Cashflow Manager</span>
+                    </button>
+                    <button id="p-tab-btn-2" onclick="switchPersonalTab(2)" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>1.2 Hyper-Personalized Financial Coach</span>
+                    </button>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                    <span>มุมมองผู้บริโภค: บริหารเงินออม พอร์ตลงทุน และคำแนะนำเฉพาะบุคคล</span>
+                </div>
+            </div>
+
+            <!-- ------------------------------------------------------------------- -->
+            <!-- SUB-TAB 1.1: AGENTIC WEALTH & CASHFLOW MANAGER                      -->
+            <!-- ------------------------------------------------------------------- -->
+            <section id="p-tab-1" class="space-y-6">
+                <!-- 4 Personal Balance Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Card 1: Savings -->
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">บัญชีออมทรัพย์ (สภาพคล่อง)</span>
+                            <span class="p-2 rounded-xl bg-blue-50 text-blue-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="p-bal-savings" class="text-2xl font-bold font-mono text-slate-900">฿85,000.00</div>
+                        <div class="mt-2 flex items-center justify-between text-[11px]">
+                            <span class="text-slate-500">ดอกเบี้ย 0.25%/ปี</span>
+                            <span class="text-blue-600 font-medium">กันสำรองขั้นต่ำ ฿50,000</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Money Market Fund -->
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">กองทุนตลาดเงิน (2.5%/ปี)</span>
+                            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="p-bal-mmf" class="text-2xl font-bold font-mono text-emerald-600">฿120,000.00</div>
+                        <div class="mt-2 flex items-center justify-between text-[11px]">
+                            <span class="text-emerald-700 font-medium">พักเงินผลตอบแทนสูง</span>
+                            <span id="p-mmf-yield" class="text-slate-500 font-mono">~฿3,000/ปี</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Robo-Advisor Portfolio -->
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">พอร์ต Robo-Advisor</span>
+                            <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600"><i data-lucide="pie-chart" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="p-bal-robo" class="text-2xl font-bold font-mono text-indigo-700">฿350,000.00</div>
+                        <div class="mt-2 flex items-center justify-between text-[11px]">
+                            <span id="p-robo-alloc" class="text-indigo-600 font-medium">หุ้น 60% : ตราสารหนี้ 40%</span>
+                            <span id="p-robo-status" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">สมดุล</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Credit Card Debt -->
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">ยอดหนี้บัตรเครดิต</span>
+                            <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="p-bal-credit" class="text-2xl font-bold font-mono text-amber-600">฿18,500.00</div>
+                        <div class="mt-2 flex items-center justify-between text-[11px]">
+                            <span id="p-credit-due-label" class="text-amber-700 font-medium">ครบกำหนดใน 3 วัน</span>
+                            <span class="text-rose-600">ดอกเบี้ย 16%/ปี</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Grid: Guardrails & Scenarios (Left) + Agent Reasoning Log (Right) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Controls (5 cols) -->
+                    <div class="lg:col-span-5 space-y-5">
+                        <!-- Guardrails & Human-in-the-Loop -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+                                    <h3 class="font-heading font-semibold text-sm text-slate-900">ขอบเขตอำนาจ (Guardrails & HITL)</h3>
+                                </div>
+                                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">เปิดใช้งาน</span>
+                            </div>
+
+                            <!-- Auto-Sweep & Auto-Rebalance Toggles -->
+                            <div class="space-y-2.5">
+                                <label class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-slate-100/70 transition">
+                                    <div>
+                                        <div class="text-xs sm:text-sm font-semibold text-slate-800">ออมอัตโนมัติ & กวาดเงินส่วนเกิน</div>
+                                        <div class="text-[11px] text-slate-500">หักออมฉุกเฉิน 10% และโอนเงินส่วนเกิน ฿50,000 เข้ากองทุนตลาดเงิน</div>
+                                    </div>
+                                    <input type="checkbox" id="p-rule-sweep" checked class="mt-1 w-4 h-4 accent-indigo-600 rounded">
+                                </label>
+
+                                <label class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:bg-slate-100/70 transition">
+                                    <div>
+                                        <div class="text-xs sm:text-sm font-semibold text-slate-800">Auto-Rebalancing & จ่ายบิลบัตรเครดิต</div>
+                                        <div class="text-[11px] text-slate-500">ปรับสัดส่วนพอร์ต 60:40 และจ่ายบิลเต็มจำนวนอัตโนมัติ</div>
+                                    </div>
+                                    <input type="checkbox" id="p-rule-auto" checked class="mt-1 w-4 h-4 accent-indigo-600 rounded">
+                                </label>
+                            </div>
+
+                            <!-- Max Autonomous Limit Slider -->
+                            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-slate-700">วงเงินสูงสุดที่ AI ตัดสินใจเองได้</span>
+                                    <span id="p-hitl-val" class="text-sm font-bold font-mono text-indigo-700">฿25,000</span>
+                                </div>
+                                <input type="range" id="p-hitl-slider" min="5000" max="50000" step="5000" value="25000" class="w-full" oninput="updatePersonalHitl(this.value)">
+                                <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+                                    <span>฿5,000 (เข้มงวด)</span>
+                                    <span>หากเกินจะขอ Biometric</span>
+                                    <span>฿50,000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 Real-World Scenarios -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="play-circle" class="w-4 h-4 text-indigo-600"></i>
+                                <h3 class="font-heading font-semibold text-sm text-slate-900">จำลองเหตุการณ์จริง 3 สถานการณ์</h3>
+                            </div>
+
+                            <button onclick="triggerPersonalScenario('salary')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-white hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 text-left transition group">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition">
+                                        <i data-lucide="banknote" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs sm:text-sm font-semibold text-slate-900">(ก) เงินเดือนเข้า 55,000 บาท</div>
+                                        <div class="text-[11px] text-slate-500">คำนวณค่าใช้จ่ายคงที่ ตัดออมฉุกเฉิน และกวาดส่วนเกินลงทุน</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600"></i>
+                            </button>
+
+                            <button onclick="triggerPersonalScenario('rebalance')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-white hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 text-left transition group">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600 group-hover:scale-105 transition">
+                                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs sm:text-sm font-semibold text-slate-900">(ข) ตลาดผันผวน / พอร์ตเบี่ยงเบน (Auto-Rebalancing)</div>
+                                        <div class="text-[11px] text-slate-500">สัดส่วนหุ้นพุ่งเป็น 72% ปรับสมดุลกลับสู่ 60:40 อัตโนมัติ</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600"></i>
+                            </button>
+
+                            <button onclick="triggerPersonalScenario('creditbill')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-white hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 text-left transition group">
+                                <div class="flex items-center gap-3">
+                                    <div class="p-2 rounded-xl bg-amber-50 text-amber-600 group-hover:scale-105 transition">
+                                        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs sm:text-sm font-semibold text-slate-900">(ค) ใกล้ครบกำหนดชำระบัตรเครดิต (฿18,500)</div>
+                                        <div class="text-[11px] text-slate-500">ดึงเงินจากกองทุนตลาดเงินมาจ่ายเต็มจำนวนเลี่ยงดอกเบี้ย 16%</div>
+                                    </div>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-indigo-600"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Agent Reasoning Log 4 Steps (7 cols) -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="fintech-card rounded-2xl p-5 flex-1 flex flex-col min-h-[480px]">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                                    <h3 class="font-heading font-semibold text-sm text-slate-900">Agent Reasoning Log (4 ขั้นตอนการทำงานอัตโนมัติ)</h3>
+                                </div>
+                                <button onclick="clearPersonalLog()" class="text-xs text-slate-500 hover:text-slate-900 transition">ล้างบันทึก</button>
+                            </div>
+
+                            <!-- Human-in-the-Loop Biometric Approval Modal Box -->
+                            <div id="p-hitl-modal" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 shadow-sm space-y-3">
+                                <div class="flex items-start gap-3">
+                                    <div class="p-2.5 rounded-xl bg-amber-100 text-amber-700 shrink-0">
+                                        <i data-lucide="fingerprint" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="space-y-1 flex-1">
+                                        <div class="flex flex-wrap items-center justify-between gap-1">
+                                            <span class="text-xs font-bold text-amber-800 uppercase tracking-wide">หยุดรอการยืนยันตัวตน (Human-in-the-Loop)</span>
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-200/70 text-amber-900">เกินวงเงินอนุมัติอัตโนมัติ</span>
+                                        </div>
+                                        <p id="p-hitl-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                            ยอดธุรกรรมเกินวงเงินสูงสุดที่ตั้งไว้ กรุณายืนยันตัวตนด้วย Biometric ก่อนให้ AI ดำเนินการต่อ
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-end gap-2 pt-1">
+                                    <button onclick="resolvePersonalHitl(false)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-medium text-slate-700 transition">ปฏิเสธคำสั่ง</button>
+                                    <button onclick="resolvePersonalHitl(true)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white shadow-sm flex items-center gap-1.5 transition">
+                                        <i data-lucide="scan-face" class="w-4 h-4"></i>
+                                        <span>ยืนยันตัวตน (Biometric Approve)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Reasoning Log Stream -->
+                            <div id="p-log-stream" class="flex-1 space-y-3 overflow-y-auto max-h-[450px] pr-1">
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-semibold text-indigo-700">Personal Wealth Agent พร้อมทำงาน</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-700">Standby</span>
+                                    </div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        ทดลองกดปุ่มจำลองเหตุการณ์ทางซ้ายมือ (เช่น เงินเดือนเข้า 55,000 บาท) หรือลองปรับสไลเดอร์วงเงินสูงสุดให้ต่ำกว่ายอดธุรกรรมเพื่อดูระบบ <strong>Human-in-the-Loop</strong> ขอการยืนยันตัวตนครับ
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------------- -->
+            <!-- SUB-TAB 1.2: HYPER-PERSONALIZED FINANCIAL COACH                     -->
+            <!-- ------------------------------------------------------------------- -->
+            <section id="p-tab-2" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: Monthly Cashflow Analysis Chart & Emergency Goal (7 cols) -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Monthly Cashflow SVG Bar Chart -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 class="font-heading font-semibold text-sm sm:text-base text-slate-900">การวิเคราะห์กระแสเงินสดรายเดือน (6 เดือนย้อนหลัง)</h3>
+                                    <p class="text-xs text-slate-500">AI วิเคราะห์รายรับ รายจ่าย และอัตราการออมสุทธิ (Net Savings Rate: 28.4%)</p>
+                                </div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-600"></span> รายรับ</span>
+                                    <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-xs bg-slate-300"></span> รายจ่าย</span>
+                                    <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> เงินออม</span>
+                                </div>
+                            </div>
+
+                            <!-- Responsive SVG Chart -->
+                            <div class="w-full overflow-x-auto">
+                                <svg viewBox="0 0 600 220" class="w-full h-52 sm:h-60">
+                                    <!-- Horizontal Grid Lines -->
+                                    <line x1="45" y1="30" x2="580" y2="30" stroke="#f1f5f9" stroke-width="1"/>
+                                    <line x1="45" y1="80" x2="580" y2="80" stroke="#f1f5f9" stroke-width="1"/>
+                                    <line x1="45" y1="130" x2="580" y2="130" stroke="#f1f5f9" stroke-width="1"/>
+                                    <line x1="45" y1="180" x2="580" y2="180" stroke="#cbd5e1" stroke-width="1"/>
+
+                                    <!-- Y-Axis Labels -->
+                                    <text x="38" y="34" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono">60k</text>
+                                    <text x="38" y="84" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono">40k</text>
+                                    <text x="38" y="134" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono">20k</text>
+                                    <text x="38" y="184" text-anchor="end" fill="#64748b" font-size="10" font-family="JetBrains Mono">0</text>
+
+                                    <!-- Month 1: ก.ค. -->
+                                    <rect x="65" y="42" width="16" height="138" rx="4" fill="#4f46e5"/>
+                                    <rect x="84" y="82" width="16" height="98" rx="4" fill="#cbd5e1"/>
+                                    <rect x="103" y="140" width="16" height="40" rx="4" fill="#10b981"/>
+                                    <text x="92" y="198" text-anchor="middle" fill="#475569" font-size="11">ก.ค.</text>
+
+                                    <!-- Month 2: ส.ค. -->
+                                    <rect x="155" y="42" width="16" height="138" rx="4" fill="#4f46e5"/>
+                                    <rect x="174" y="75" width="16" height="105" rx="4" fill="#cbd5e1"/>
+                                    <rect x="193" y="147" width="16" height="33" rx="4" fill="#10b981"/>
+                                    <text x="182" y="198" text-anchor="middle" fill="#475569" font-size="11">ส.ค.</text>
+
+                                    <!-- Month 3: ก.ย. -->
+                                    <rect x="245" y="35" width="16" height="145" rx="4" fill="#4f46e5"/>
+                                    <rect x="264" y="85" width="16" height="95" rx="4" fill="#cbd5e1"/>
+                                    <rect x="283" y="130" width="16" height="50" rx="4" fill="#10b981"/>
+                                    <text x="272" y="198" text-anchor="middle" fill="#475569" font-size="11">ก.ย.</text>
+
+                                    <!-- Month 4: ต.ค. -->
+                                    <rect x="335" y="42" width="16" height="138" rx="4" fill="#4f46e5"/>
+                                    <rect x="354" y="90" width="16" height="90" rx="4" fill="#cbd5e1"/>
+                                    <rect x="373" y="132" width="16" height="48" rx="4" fill="#10b981"/>
+                                    <text x="362" y="198" text-anchor="middle" fill="#475569" font-size="11">ต.ค.</text>
+
+                                    <!-- Month 5: พ.ย. -->
+                                    <rect x="425" y="42" width="16" height="138" rx="4" fill="#4f46e5"/>
+                                    <rect x="444" y="88" width="16" height="92" rx="4" fill="#cbd5e1"/>
+                                    <rect x="463" y="134" width="16" height="46" rx="4" fill="#10b981"/>
+                                    <text x="452" y="198" text-anchor="middle" fill="#475569" font-size="11">พ.ย.</text>
+
+                                    <!-- Month 6: ธ.ค. (Current) -->
+                                    <rect x="515" y="30" width="16" height="150" rx="4" fill="#4338ca"/>
+                                    <rect x="534" y="92" width="16" height="88" rx="4" fill="#cbd5e1"/>
+                                    <rect x="553" y="118" width="16" height="62" rx="4" fill="#059669"/>
+                                    <text x="542" y="198" text-anchor="middle" fill="#4338ca" font-weight="bold" font-size="11">ธ.ค.</text>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- 6-Month Emergency Fund Simulator -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="umbrella" class="w-4 h-4 text-indigo-600"></i>
+                                    <h3 class="font-heading font-semibold text-sm text-slate-900">จำลองเป้าหมายเงินสำรองฉุกเฉิน 6 เดือน</h3>
+                                </div>
+                                <span id="ef-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">สำเร็จแล้ว 85%</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-slate-600">รายจ่ายจำเป็นต่อเดือนของคุณ:</span>
+                                        <span id="ef-monthly-exp" class="font-bold font-mono text-slate-900">฿40,000</span>
+                                    </div>
+                                    <input type="range" min="20000" max="70000" step="5000" value="40000" class="w-full" oninput="updateEmergencySimulator(this.value)">
+                                    <div class="text-[11px] text-slate-500">เป้าหมาย 6 เดือน = <strong id="ef-target-val" class="font-mono text-slate-800">฿240,000</strong> (ปัจจุบันมี ฿205,000)</div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                                    <div class="flex justify-between text-xs font-medium">
+                                        <span class="text-slate-600">ความคืบหน้าเป้าหมาย</span>
+                                        <span id="ef-pct-text" class="font-mono font-bold text-indigo-600">85.4%</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                        <div id="ef-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 85.4%"></div>
+                                    </div>
+                                    <div id="ef-eta-text" class="text-[11px] text-emerald-700 font-medium">คาดว่าจะครบเป้าหมายภายในอีก 2.2 เดือน</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Hyper-Personalized Proactive Coach Cards (5 cols) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-heading font-semibold text-sm text-slate-900 flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                                <span>คำแนะนำเชิงรุกเฉพาะบุคคล (Proactive Insights)</span>
+                            </h3>
+                            <span class="text-[11px] text-slate-500">อัปเดตเรียลไทม์</span>
+                        </div>
+
+                        <!-- Insight Card 1: Unused Subscriptions -->
+                        <div id="coach-card-sub" class="fintech-card rounded-2xl p-4 space-y-3 border-l-4 border-l-amber-500">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">ตรวจพบรายจ่ายรั่วไหล</span>
+                                </div>
+                                <span class="font-mono text-xs font-bold text-amber-700">-฿898/เดือน</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-slate-900">พบค่าสมาชิก 2 รายการที่ไม่ได้ใช้งานเกิน 60 วัน</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                AI ตรวจพบการตัดบัตรเครดิตอัตโนมัติสำหรับแอปสตรีมมิง (฿419) และคลาวด์สตอเรจ (฿479) ที่ไม่มีประวัติการล็อกอิน หากยกเลิกจะประหยัดได้ <strong>฿10,776/ปี</strong>
+                            </p>
+                            <div class="pt-1">
+                                <button onclick="executeCoachAction('sub')" id="btn-coach-sub" class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+                                    <span>ให้ Agent ระงับการต่ออายุอัตโนมัติ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Insight Card 2: Tax-Saving Fund Timing -->
+                        <div id="coach-card-tax" class="fintech-card rounded-2xl p-4 space-y-3 border-l-4 border-l-indigo-600">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">จังหวะลดหย่อนภาษีปลายปี</span>
+                                <span class="font-mono text-xs font-bold text-emerald-600">คืนภาษี +฿7,500</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-slate-900">โควตากองทุน Thai ESG / RMF ยังเหลือ ฿50,000</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                จากฐานภาษี 15% ของคุณ หากโอนเงินส่วนเกินจากกองทุนตลาดเงินมาซื้อกองทุนลดหย่อนภาษีวันนี้ จะช่วยประหยัดภาษีได้ทันที <strong>฿7,500</strong>
+                            </p>
+                            <div class="pt-1">
+                                <button onclick="executeCoachAction('tax')" id="btn-coach-tax" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                                    <span>สั่ง Agent ซื้อกองทุนลดหย่อนภาษี ฿50,000</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Insight Card 3: Smart Cashback Optimization -->
+                        <div class="fintech-card rounded-2xl p-4 space-y-2 border-l-4 border-l-emerald-500">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Hyper-Personalization</span>
+                                <span class="font-mono text-xs font-bold text-emerald-600">+2.1% Return</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-slate-900">รูปแบบการใช้จ่ายของคุณเหมาะกับบัตรเครดิตหมวดร้านอาหาร</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                42% ของรายการรูดบัตรใน 3 เดือนที่ผ่านมาอยู่ในหมวดร้านอาหารและซูเปอร์มาร์เก็ต ระบบแนะนำสลับบัตรหลักใน Digital Wallet เพื่อรับเครดิตเงินคืนสูงสุด 5%
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ======================================================================= -->
+        <!-- MODE 2: BUSINESS & ENTERPRISE AI                                        -->
+        <!-- ======================================================================= -->
+        <div id="mode-business" class="hidden space-y-6">
+            <!-- Mode 2 Sub-Navigation Tabs (3 Sub-tabs) -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div class="flex flex-wrap gap-2">
+                    <button id="b-tab-btn-1" onclick="switchBusinessTab(1)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-xs transition">
+                        <i data-lucide="line-chart" class="w-4 h-4"></i>
+                        <span>2.1 Autonomous Treasury & SME</span>
+                    </button>
+                    <button id="b-tab-btn-2" onclick="switchBusinessTab(2)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                        <i data-lucide="gauge" class="w-4 h-4"></i>
+                        <span>2.2 AI Credit Scoring & XAI</span>
+                    </button>
+                    <button id="b-tab-btn-3" onclick="switchBusinessTab(3)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        <span>2.3 Real-Time Fraud & บัญชีม้า</span>
+                    </button>
+                </div>
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    <span>มุมมองธุรกิจ SME และสถาบันการเงิน: สภาพคล่อง สินเชื่อ และความปลอดภัย</span>
+                </div>
+            </div>
+
+            <!-- ------------------------------------------------------------------- -->
+            <!-- SUB-TAB 2.1: AUTONOMOUS TREASURY & SME CASHFLOW                     -->
+            <!-- ------------------------------------------------------------------- -->
+            <section id="b-tab-1" class="space-y-6">
+                <!-- Business KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">เงินสดหมุนเวียนธุรกิจปัจจุบัน</span>
+                            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="biz-cash-bal" class="text-2xl font-bold font-mono text-slate-900">฿210,000.00</div>
+                        <div class="mt-2 text-[11px] text-slate-500">บัญชีกระแสรายวัน SME Smart Biz</div>
+                    </div>
+
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">วงเงินสินเชื่อหมุนเวียน (OD / Revolving)</span>
+                            <span class="p-2 rounded-xl bg-blue-50 text-blue-600"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="biz-credit-used" class="text-2xl font-bold font-mono text-blue-700">฿0.00 <span class="text-xs font-normal text-slate-400">/ ฿500k</span></div>
+                        <div id="biz-credit-status" class="mt-2 text-[11px] text-emerald-700 font-medium">พร้อมเบิกใช้อัตโนมัติ (ดอกเบี้ย 6.5%/ปี)</div>
+                    </div>
+
+                    <div class="fintech-card rounded-2xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">ดอกเบี้ยที่ประหยัดได้จากการปิดยอดเร็ว</span>
+                            <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="piggy-bank" class="w-4 h-4"></i></span>
+                        </div>
+                        <div id="biz-interest-saved" class="text-2xl font-bold font-mono text-emerald-600">฿4,850.00</div>
+                        <div class="mt-2 text-[11px] text-slate-500">คำนวณดอกเบี้ยรายวันตามยอดใช้จริง</div>
+                    </div>
+                </div>
+
+                <!-- 30-Day Cashflow Forecast Chart + Action Simulator -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: 30-Day SVG Cashflow Forecast Chart (7 cols) -->
+                    <div class="lg:col-span-7 fintech-card rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="font-heading font-semibold text-sm sm:text-base text-slate-900">กราฟคาดการณ์กระแสเงินสดธุรกิจล่วงหน้า 30 วัน</h3>
+                                <p id="biz-forecast-subtitle" class="text-xs text-slate-500">AI พยากรณ์จากใบแจ้งหนี้ (AR/AP) และยอดขายเฉลี่ย</p>
+                            </div>
+                            <span id="biz-liquidity-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">สภาพคล่องปกติ</span>
+                        </div>
+
+                        <!-- Responsive SVG Forecast Line Chart -->
+                        <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/70 p-2">
+                            <svg id="biz-forecast-svg" viewBox="0 0 600 230" class="w-full h-56 sm:h-64">
+                                <!-- Zero Threshold Line -->
+                                <line x1="50" y1="150" x2="575" y2="150" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+                                <text x="44" y="154" text-anchor="end" fill="#475569" font-size="10" font-family="JetBrains Mono">฿0</text>
+                                <text x="44" y="55" text-anchor="end" fill="#475569" font-size="10" font-family="JetBrains Mono">+300k</text>
+                                <text x="44" y="205" text-anchor="end" fill="#e11d48" font-size="10" font-family="JetBrains Mono">-150k</text>
+
+                                <!-- X-Axis Days -->
+                                <text x="60" y="222" text-anchor="middle" fill="#64748b" font-size="10">วันนี้</text>
+                                <text x="190" y="222" text-anchor="middle" fill="#64748b" font-size="10">วันที่ 7</text>
+                                <text x="320" y="222" text-anchor="middle" fill="#64748b" font-size="10">วันที่ 14</text>
+                                <text x="450" y="222" text-anchor="middle" fill="#64748b" font-size="10">วันที่ 21</text>
+                                <text x="565" y="222" text-anchor="middle" fill="#64748b" font-size="10">วันที่ 30</text>
+
+                                <!-- Dynamic Curve Group -->
+                                <g id="biz-chart-content"></g>
+                            </svg>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                            <div class="flex items-center gap-4">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-emerald-600 inline-block"></span> กระแสเงินสดสุทธิหลัง AI บริหาร</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500 inline-block"></span> ช่วงเงินสดขาดมือชั่วคราว</span>
+                            </div>
+                            <span>อัปเดตจาก Open Banking API</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: SME Treasury Simulator & Agent Log (5 cols) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <h3 class="font-heading font-semibold text-sm text-slate-900 flex items-center gap-2">
+                                <i data-lucide="zap" class="w-4 h-4 text-emerald-600"></i>
+                                <span>จำลองสถานการณ์บริหารสภาพคล่อง SME</span>
+                            </h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                ทดสอบเมื่อธุรกิจได้รับคำสั่งซื้อใหญ่กะทันหัน ต้องจ่ายค่าวัตถุดิบล่วงหน้าก่อนที่ลูกค้าจะโอนเงินค่าสินค้า
+                            </p>
+                            <button onclick="simulateBizLiquiditySpike()" id="btn-biz-spike" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                                <i data-lucide="package-plus" class="w-4 h-4"></i>
+                                <span>จำลอง: ยอดสั่งซื้อวัตถุดิบพุ่ง / ขาดเงินสด ฿150,000</span>
+                            </button>
+                        </div>
+
+                        <!-- Treasury Agent Execution Log -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Autonomous Treasury Execution</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">24/7 Active</span>
+                            </div>
+                            <div id="biz-treasury-log" class="space-y-2.5 text-xs">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 leading-relaxed">
+                                    กดปุ่มสีเขียวด้านบนเพื่อดูวิธีที่ <strong>Treasury Agent</strong> คำนวณช่องว่างสภาพคล่อง ฿150,000 เบิกวงเงินดอกเบี้ยต่ำสุดสำรองจ่ายซัพพลายเออร์ และตั้งคำสั่งหักชำระคืนอัตโนมัติเมื่อลูกหนี้การค้าโอนเข้าครับ
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------------- -->
+            <!-- SUB-TAB 2.2: AI ALTERNATIVE CREDIT SCORING & EXPLAINABLE AI (XAI)   -->
+            <!-- ------------------------------------------------------------------- -->
+            <section id="b-tab-2" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: SME Alternative Data Sliders (5 cols) -->
+                    <div class="lg:col-span-5 fintech-card rounded-2xl p-5 space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                                <h3 class="font-heading font-semibold text-sm text-slate-900">ข้อมูลทางเลือก (Alternative Data) ร้านค้า SME</h3>
+                            </div>
+                            <button onclick="applySmePreset()" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium transition">ค่าแนะนำร้านค้าดี</button>
+                        </div>
+
+                        <!-- Slider 1: Utility Bills (0-100%) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs sm:text-sm">
+                                <span class="font-medium text-slate-700">(1) ความตรงเวลาจ่ายบิลค่าน้ำ/ไฟ/โทรศัพท์</span>
+                                <span id="sme-val-bills" class="font-mono font-bold text-emerald-600">90%</span>
+                            </div>
+                            <input type="range" id="sme-in-bills" min="0" max="100" value="90" class="w-full emerald-slider" oninput="updateSmeCreditScore()">
+                            <div class="flex justify-between text-[10px] text-slate-400"><span>0%</span><span>50%</span><span>100%</span></div>
+                        </div>
+
+                        <!-- Slider 2: QR Code / E-Commerce Sales (10k - 500k) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs sm:text-sm">
+                                <span class="font-medium text-slate-700">(2) ยอดขาย QR Code / E-Commerce ต่อเดือน</span>
+                                <span id="sme-val-sales" class="font-mono font-bold text-indigo-600">฿220,000</span>
+                            </div>
+                            <input type="range" id="sme-in-sales" min="10000" max="500000" step="10000" value="220000" class="w-full emerald-slider" oninput="updateSmeCreditScore()">
+                            <div class="flex justify-between text-[10px] text-slate-400"><span>฿10,000</span><span>฿250,000</span><span>฿500,000</span></div>
+                        </div>
+
+                        <!-- Slider 3: Cashflow Consistency (0-100%) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs sm:text-sm">
+                                <span class="font-medium text-slate-700">(3) ความสม่ำเสมอของกระแสเงินสดเข้าบัญชี</span>
+                                <span id="sme-val-cf" class="font-mono font-bold text-emerald-600">82%</span>
+                            </div>
+                            <input type="range" id="sme-in-cf" min="0" max="100" value="82" class="w-full emerald-slider" oninput="updateSmeCreditScore()">
+                            <div class="flex justify-between text-[10px] text-slate-400"><span>0% (ผันผวนสูง)</span><span>50%</span><span>100% (สม่ำเสมอ)</span></div>
+                        </div>
+
+                        <!-- Slider 4: Debt-to-Income Ratio (10% - 80%) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs sm:text-sm">
+                                <span class="font-medium text-slate-700">(4) อัตราส่วนภาระหนี้ต่อรายได้ (DTI)</span>
+                                <span id="sme-val-dti" class="font-mono font-bold text-amber-600">30%</span>
+                            </div>
+                            <input type="range" id="sme-in-dti" min="10" max="80" step="5" value="30" class="w-full emerald-slider" oninput="updateSmeCreditScore()">
+                            <div class="flex justify-between text-[10px] text-slate-400"><span>10% (หนี้น้อย)</span><span>40% (เกณฑ์ปกติ)</span><span>80% (หนี้สูง)</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Credit Score Gauge & XAI Bar Breakdown (7 cols) -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Top Score & Loan Approval Card -->
+                        <div class="fintech-card rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <!-- Gauge (5 cols) -->
+                            <div class="md:col-span-5 flex flex-col items-center justify-center">
+                                <svg class="w-48 h-32 overflow-visible" viewBox="0 0 200 120">
+                                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-linecap="round"/>
+                                    <path id="sme-gauge-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#059669" stroke-width="16" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="50" class="transition-all duration-300"/>
+                                </svg>
+                                <div class="text-center -mt-12">
+                                    <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">AI Credit Score</div>
+                                    <div id="sme-score-num" class="text-4xl font-bold font-mono text-slate-900">748</div>
+                                    <span id="sme-status-pill" class="mt-1 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">อนุมัติสินเชื่อ (Grade A)</span>
+                                </div>
+                            </div>
+
+                            <!-- Loan Offer Metrics (7 cols) -->
+                            <div class="md:col-span-7 space-y-3 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6">
+                                <div class="text-xs font-medium text-slate-500">ข้อเสนอสินเชื่อดิจิทัลสำหรับ SME (ไม่ต้องใช้หลักทรัพย์ค้ำ)</div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                        <div class="text-[11px] text-slate-500">วงเงินสินเชื่อที่ได้รับ</div>
+                                        <div id="sme-loan-limit" class="text-lg sm:text-xl font-bold font-mono text-emerald-600 mt-0.5">฿450,000</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                        <div class="text-[11px] text-slate-500">อัตราดอกเบี้ยต่อปี</div>
+                                        <div id="sme-interest-rate" class="text-lg sm:text-xl font-bold font-mono text-indigo-600 mt-0.5">7.25%</div>
+                                    </div>
+                                </div>
+                                <p id="sme-offer-note" class="text-xs text-slate-600 leading-relaxed bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
+                                    ร้านค้ามีกระแสเงินสดรับผ่าน QR Code สูงและวินัยชำระบิลดีเยี่ยม ผ่านเกณฑ์อนุมัติวงเงินหมุนเวียนทันที
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Explainable AI (XAI) Breakdown -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="bar-chart-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                                    <h3 class="font-heading font-semibold text-sm text-slate-900">Explainable AI (XAI): คำอธิบายน้ำหนักคะแนนรายปัจจัย</h3>
+                                </div>
+                                <span class="text-[11px] font-mono text-slate-500">ฐานคะแนนเริ่มต้น: 550</span>
+                            </div>
+
+                            <div id="sme-xai-bars" class="space-y-2.5">
+                                <!-- Rendered dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------------- -->
+            <!-- SUB-TAB 2.3: REAL-TIME FRAUD & MULE ACCOUNT DETECTION               -->
+            <!-- ------------------------------------------------------------------- -->
+            <section id="b-tab-3" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left: 3 Fraud Simulation Scenarios (5 cols) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                <i data-lucide="send" class="w-4 h-4 text-emerald-600"></i>
+                                <h3 class="font-heading font-semibold text-sm text-slate-900">จำลองรายการโอนเงิน 3 รูปแบบ</h3>
+                            </div>
+
+                            <!-- Option A: Normal Partner Transfer -->
+                            <button onclick="runBizFraudSim('normal')" id="bfraud-btn-normal" class="bfraud-btn w-full p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-left transition space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                        (ก) โอนเงินให้คู่ค้าปกติ
+                                    </span>
+                                    <span class="font-mono text-xs font-bold text-emerald-700">฿12,000</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600">โอนในเวลาทำการ • อุปกรณ์สำนักงานเดิม • คู่ค้าในสมุดบัญชีประจำ</p>
+                            </button>
+
+                            <!-- Option B: 03:15 AM New Device -->
+                            <button onclick="runBizFraudSim('anomaly')" id="bfraud-btn-anomaly" class="bfraud-btn w-full p-4 rounded-xl border border-slate-200 bg-white hover:border-amber-400 text-left transition space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                        (ข) โอนยอดสูง 85,000 บาท เวลา 03:15 น.
+                                    </span>
+                                    <span class="font-mono text-xs font-bold text-amber-700">฿85,000</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600">ล็อกอินจากมือถือเครื่องใหม่นอกพื้นที่ • คัดลอกวางเลขบัญชีปลายทาง</p>
+                            </button>
+
+                            <!-- Option C: Mule Network 4 Hops -->
+                            <button onclick="runBizFraudSim('mule')" id="bfraud-btn-mule" class="bfraud-btn w-full p-4 rounded-xl border border-slate-200 bg-white hover:border-rose-400 text-left transition space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                        (ค) โอน 140,000 บาท เข้าเครือข่ายบัญชีม้า
+                                    </span>
+                                    <span class="font-mono text-xs font-bold text-rose-700">฿140,000</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600">บัญชีปลายทางมีประวัติโอนต่อเป็นทอด ๆ 4 ชั้นในกลุ่มบัญชีต้องสงสัย</p>
+                            </button>
+                        </div>
+
+                        <!-- Behavioral Telemetry Box -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Behavioral Biometrics & Telemetry</h4>
+                            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-[11px] text-slate-500">อุปกรณ์ที่ใช้งาน</div>
+                                    <div id="bf-tel-device" class="font-semibold text-emerald-700 mt-0.5">เครื่องเดิมที่ลงทะเบียน</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-[11px] text-slate-500">ช่วงเวลาและพิกัด</div>
+                                    <div id="bf-tel-time" class="font-semibold text-emerald-700 mt-0.5">14:20 น. • พิกัดปกติ</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-[11px] text-slate-500">พฤติกรรมการสัมผัสหน้าจอ</div>
+                                    <div id="bf-tel-touch" class="font-semibold text-emerald-700 mt-0.5">ปกติ (Human Pattern)</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <div class="text-[11px] text-slate-500">Graph Topology</div>
+                                    <div id="bf-tel-graph" class="font-semibold text-emerald-700 mt-0.5">คู่ค้ายืนยันตัวตนแล้ว</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Decision Status & SVG Graph Analytics (7 cols) -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Real-Time Decision Banner -->
+                        <div id="bf-decision-card" class="fintech-card rounded-2xl p-5 border-l-4 border-l-emerald-500 transition-all duration-300">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="flex items-start sm:items-center gap-3.5">
+                                    <div id="bf-status-icon" class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                        <i data-lucide="shield-check" class="w-7 h-7"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span id="bf-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">ผ่านฉลุย (APPROVED)</span>
+                                            <span class="text-xs font-mono text-slate-500 flex items-center gap-1">
+                                                <i data-lucide="zap" class="w-3 h-3 text-amber-500"></i>
+                                                <span id="bf-latency">12 ms</span>
+                                            </span>
+                                        </div>
+                                        <h3 id="bf-title" class="font-heading text-base sm:text-lg font-bold text-slate-900 mt-1">ธุรกรรมปลอดภัย อนุมัติทันที</h3>
+                                        <p id="bf-desc" class="text-xs text-slate-600 mt-0.5">สอดคล้องกับประวัติการชำระเงินคู่ค้าและอุปกรณ์ที่ใช้งานเป็นประจำ</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 text-center shrink-0">
+                                    <div class="text-[10px] font-semibold uppercase text-slate-500">ความเสี่ยง (Risk)</div>
+                                    <div id="bf-risk-pct" class="text-3xl font-bold font-mono text-emerald-600">4%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SVG Graph Analytics Canvas -->
+                        <div class="fintech-card rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="share-2" class="w-4 h-4 text-indigo-600"></i>
+                                    <h3 class="font-heading font-semibold text-sm text-slate-900">แผนภาพ Graph Analytics วิเคราะห์เส้นทางเงินและบัญชีม้า</h3>
+                                </div>
+                                <span id="bf-graph-tag" class="text-[11px] font-mono font-semibold text-emerald-700">Verified Direct Path</span>
+                            </div>
+
+                            <div class="w-full bg-slate-900 rounded-xl p-2 overflow-hidden shadow-inner">
+                                <svg id="bf-graph-svg" viewBox="0 0 620 240" class="w-full h-56 sm:h-64">
+                                    <defs>
+                                        <pattern id="darkGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(148, 163, 184, 0.12)" stroke-width="1"/>
+                                        </pattern>
+                                    </defs>
+                                    <rect width="100%" height="100%" fill="url(#darkGrid)"/>
+                                    <g id="bf-svg-edges"></g>
+                                    <g id="bf-svg-nodes"></g>
+                                </svg>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                                <div class="flex flex-wrap items-center gap-4">
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> บัญชีต้นทาง</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> คู่ค้าปกติ</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> เครือข่ายบัญชีม้า (แถว 1–3)</span>
+                                </div>
+                                <span class="font-mono text-slate-400">Real-Time Graph Neural Network</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div><strong>AI & Agentic Finance Dual-Sandbox</strong> • เปรียบเทียบนวัตกรรมการเงินอัจฉริยะ 2 มุมมอง</div>
+            <div>ข้อมูลทั้งหมดเป็นการจำลองเชิงโต้ตอบเพื่อการศึกษาและสาธิตเทคโนโลยี</div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- INTERACTIVE JAVASCRIPT LOGIC                                            -->
+    <!-- ======================================================================= -->
+    <script>
+        lucide.createIcons();
+
+        // -------------------------------------------------------------------------
+        // TOP MODE SWITCHER (MODE 1: PERSONAL vs MODE 2: BUSINESS)
+        // -------------------------------------------------------------------------
+        let currentMode = 'personal';
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const personalView = document.getElementById('mode-personal');
+            const businessView = document.getElementById('mode-business');
+            const btnPersonal = document.getElementById('mode-btn-personal');
+            const btnBusiness = document.getElementById('mode-btn-business');
+            const brandIcon = document.getElementById('brand-icon-box');
+
+            if (mode === 'personal') {
+                personalView.classList.remove('hidden');
+                businessView.classList.add('hidden');
+
+                btnPersonal.className = 'flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all duration-200';
+                btnBusiness.className = 'flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200';
+                brandIcon.className = 'w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center shadow-md shadow-indigo-500/20 text-white shrink-0 transition-all duration-300';
+            } else {
+                personalView.classList.add('hidden');
+                businessView.classList.remove('hidden');
+
+                btnBusiness.className = 'flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition-all duration-200';
+                btnPersonal.className = 'flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200';
+                brandIcon.className = 'w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-slate-800 flex items-center justify-center shadow-md shadow-emerald-500/20 text-white shrink-0 transition-all duration-300';
+
+                // Ensure business charts/scores render accurately
+                renderBizForecastChart(bizSpikeSimulated);
+                updateSmeCreditScore();
+                runBizFraudSim(currentBizFraudScenario);
+            }
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------------
+        // MODE 1: PERSONAL SUB-TABS & LOGIC
+        // -------------------------------------------------------------------------
+        function switchPersonalTab(idx) {
+            for (let i = 1; i <= 2; i++) {
+                const sec = document.getElementById(`p-tab-${i}`);
+                const btn = document.getElementById(`p-tab-btn-${i}`);
+                if (i === idx) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs transition';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                }
+            }
+        }
+
+        let personalState = {
+            savings: 85000,
+            mmf: 120000,
+            robo: 350000,
+            credit: 18500,
+            hitlLimit: 25000,
+            pendingAction: null
+        };
+
+        function fmtTHB(num) {
+            return '฿' + num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function refreshPersonalUI() {
+            document.getElementById('p-bal-savings').textContent = fmtTHB(personalState.savings);
+            document.getElementById('p-bal-mmf').textContent = fmtTHB(personalState.mmf);
+            document.getElementById('p-bal-robo').textContent = fmtTHB(personalState.robo);
+            document.getElementById('p-bal-credit').textContent = fmtTHB(personalState.credit);
+
+            const estYield = Math.round(personalState.mmf * 0.025);
+            document.getElementById('p-mmf-yield').textContent = `~฿${estYield.toLocaleString('th-TH')}/ปี`;
+
+            const creditLbl = document.getElementById('p-credit-due-label');
+            if (personalState.credit === 0) {
+                creditLbl.textContent = 'ชำระเต็มจำนวนแล้ว (ปลอดดอกเบี้ย)';
+                creditLbl.className = 'text-emerald-600 font-semibold';
+            } else {
+                creditLbl.textContent = 'ครบกำหนดใน 3 วัน';
+                creditLbl.className = 'text-amber-700 font-medium';
+            }
+        }
+
+        function updatePersonalHitl(val) {
+            personalState.hitlLimit = parseInt(val, 10);
+            document.getElementById('p-hitl-val').textContent = '฿' + personalState.hitlLimit.toLocaleString('th-TH');
+        }
+
+        function addPersonalReasoningLog(title, steps4, statusText, statusColor = 'emerald') {
+            const container = document.getElementById('p-log-stream');
+            const timeStr = new Date().toTimeString().split(' ')[0];
+
+            const badgeColors = {
+                emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                amber: 'bg-amber-50 text-amber-800 border-amber-200',
+                indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                rose: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+
+            const stepLabels = ['1. รับรู้เหตุการณ์ (Sense)', '2. วางแผน (Plan)', '3. ตรวจสอบ Guardrails (Verify)', '4. ลงมือทำผ่าน API (Act)'];
+
+            const stepsHtml = steps4.map((txt, i) => `
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/70 text-xs">
+                    <div class="font-semibold text-indigo-700 mb-0.5">${stepLabels[i]}</div>
+                    <div class="text-slate-700 leading-relaxed">${txt}</div>
+                </div>
+            `).join('');
+
+            const card = document.createElement('div');
+            card.className = 'p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3';
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <span class="font-heading text-xs sm:text-sm font-bold text-slate-900">${title}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeColors[statusColor]}">${statusText}</span>
+                        <span class="text-[11px] font-mono text-slate-400">${timeStr}</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${stepsHtml}</div>
+            `;
+            container.prepend(card);
+        }
+
+        function clearPersonalLog() {
+            document.getElementById('p-log-stream').innerHTML = `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500">
+                    ล้างบันทึกเรียบร้อยแล้ว — กดปุ่มจำลองเหตุการณ์ด้านซ้ายเพื่อทดสอบการทำงานของ Agent
+                </div>
+            `;
+            document.getElementById('p-hitl-modal').classList.add('hidden');
+        }
+
+        function triggerPersonalScenario(type) {
+            const sweepOn = document.getElementById('p-rule-sweep').checked;
+            const autoOn = document.getElementById('p-rule-auto').checked;
+
+            if (type === 'salary') {
+                const salary = 55000;
+                const emergencyCut = 5500; // 10% emergency savings
+                const fixedBills = 19500;
+                const sweepAmount = salary - emergencyCut - fixedBills; // 30,000 THB
+
+                if (!sweepOn) {
+                    personalState.savings += salary;
+                    refreshPersonalUI();
+                    addPersonalReasoningLog(
+                        '(ก) เงินเดือนเข้า 55,000 บาท (โหมดแจ้งเตือนเท่านั้น)',
+                        [
+                            'ตรวจพบเงินโอนเข้าบัญชีเงินเดือน +฿55,000.00',
+                            'คำนวณค่าใช้จ่ายคงที่ ฿19,500 และแนะนำตัดออมฉุกเฉิน ฿5,500 + ลงทุน ฿30,000',
+                            'สวิตช์ "ออมอัตโนมัติ & กวาดเงินส่วนเกิน" ถูกปิดไว้ จึงไม่หักเงินอัตโนมัติ',
+                            'ส่งการแจ้งเตือน (Push Notification) ให้เจ้าของบัญชีตัดสินใจเอง'
+                        ],
+                        'Rule Paused',
+                        'amber'
+                    );
+                    return;
+                }
+
+                // Check Human-in-the-Loop limit against sweepAmount (30,000)
+                if (sweepAmount > personalState.hitlLimit) {
+                    personalState.savings += salary;
+                    refreshPersonalUI();
+                    personalState.pendingAction = { type: 'salary_sweep', amount: sweepAmount };
+
+                    document.getElementById('p-hitl-desc').textContent =
+                        `เงินเดือนเข้า ฿55,000 แล้ว Agent วางแผนโอนเงินส่วนเกิน ฿${sweepAmount.toLocaleString('th-TH')} เข้ากองทุนตลาดเงิน 2.5% แต่ยอดเกินวงเงินอัตโนมัติที่คุณตั้งไว้ (฿${personalState.hitlLimit.toLocaleString('th-TH')})`;
+                    document.getElementById('p-hitl-modal').classList.remove('hidden');
+
+                    addPersonalReasoningLog(
+                        '(ก) เงินเดือนเข้า 55,000 บาท — รอ Biometric ยืนยันโอนส่วนเกิน',
+                        [
+                            'ตรวจพบเงินเดือนเข้า +฿55,000.00 ในบัญชีออมทรัพย์',
+                            `หักสำรองค่าใช้จ่ายคงที่ ฿19,500 และเงินออมฉุกเฉิน ฿5,500 เหลือส่วนเกิน ฿${sweepAmount.toLocaleString('th-TH')}`,
+                            `ยอดโอน ฿${sweepAmount.toLocaleString('th-TH')} เกินวงเงินอนุมัติอัตโนมัติ (฿${personalState.hitlLimit.toLocaleString('th-TH')})`,
+                            'หยุดรอการกดยืนยัน Biometric Approve จากเจ้าของบัญชีด้านบน'
+                        ],
+                        'Awaiting Biometric',
+                        'amber'
+                    );
+                } else {
+                    personalState.savings += (emergencyCut + fixedBills);
+                    personalState.mmf += sweepAmount;
+                    refreshPersonalUI();
+
+                    addPersonalReasoningLog(
+                        '(ก) เงินเดือนเข้า 55,000 บาท — จัดสรรอัตโนมัติสำเร็จ',
+                        [
+                            'ตรวจพบเงินเดือนเข้า +฿55,000.00 ในบัญชีออมทรัพย์',
+                            `กันค่าใช้จ่ายคงที่ ฿19,500 + ออมฉุกเฉิน ฿5,500 และคำนวณส่วนเกิน ฿${sweepAmount.toLocaleString('th-TH')}`,
+                            `ผ่านเกณฑ์ Guardrails (วงเงินไม่เกิน ฿${personalState.hitlLimit.toLocaleString('th-TH')})`,
+                            `โอน ฿${sweepAmount.toLocaleString('th-TH')} เข้ากองทุนตลาดเงิน 2.5% เรียบร้อย`
+                        ],
+                        'Auto Executed',
+                        'emerald'
+                    );
+                }
+            }
+
+            if (type === 'rebalance') {
+                const rebalanceTrade = 42000; // 12% drift of 350,000
+                if (!autoOn) {
+                    addPersonalReasoningLog(
+                        '(ข) ตลาดผันผวน / พอร์ตเบี่ยงเบน 72:28',
+                        [
+                            'ตรวจพบราคาหุ้นปรับตัวขึ้น ทำให้สัดส่วนพอร์ตเบี่ยงเบนเป็น หุ้น 72% : ตราสารหนี้ 28%',
+                            'คำนวณยอดขายทำกำไรหุ้น ฿42,000 เพื่อซื้อตราสารหนี้กลับสู่เป้าหมาย 60:40',
+                            'สวิตช์ Auto-Rebalancing ปิดอยู่ จึงยังไม่ส่งคำสั่งซื้อขาย',
+                            'แจ้งเตือนคำแนะนำปรับพอร์ตให้ผู้ลงทุนพิจารณา'
+                        ],
+                        'Manual Mode',
+                        'amber'
+                    );
+                    return;
+                }
+
+                if (rebalanceTrade > personalState.hitlLimit) {
+                    personalState.pendingAction = { type: 'rebalance', amount: rebalanceTrade };
+                    document.getElementById('p-hitl-desc').textContent =
+                        `พอร์ต Robo-Advisor เบี่ยงเบนเป็น หุ้น 72% : ตราสารหนี้ 28% Agent วางแผนปรับสมดุลมูลค่า ฿42,000 แต่เกินวงเงินอนุมัติอัตโนมัติ (฿${personalState.hitlLimit.toLocaleString('th-TH')})`;
+                    document.getElementById('p-hitl-modal').classList.remove('hidden');
+
+                    addPersonalReasoningLog(
+                        '(ข) พอร์ตเบี่ยงเบน 72:28 — รอยืนยันปรับสมดุลพอร์ต',
+                        [
+                            'ตรวจพบสัดส่วนหุ้นเกินกรอบความเสี่ยง (72% จากเป้าหมาย 60%)',
+                            'วางแผนขายทำกำไรกองทุนหุ้น ฿42,000 และซื้อกองทุนตราสารหนี้เพิ่ม',
+                            `มูลค่าคำสั่ง ฿42,000 เกินวงเงินอนุมัติอัตโนมัติ (฿${personalState.hitlLimit.toLocaleString('th-TH')})`,
+                            'หยุดรอการยืนยันตัวตน Biometric Approve จากผู้ลงทุน'
+                        ],
+                        'Awaiting Biometric',
+                        'amber'
+                    );
+                } else {
+                    document.getElementById('p-robo-alloc').textContent = 'หุ้น 60% : ตราสารหนี้ 40%';
+                    document.getElementById('p-robo-status').textContent = 'ปรับสมดุลแล้ว';
+                    addPersonalReasoningLog(
+                        '(ข) Auto-Rebalancing พอร์ตกลับสู่ 60:40 สำเร็จ',
+                        [
+                            'ตรวจพบสัดส่วนหุ้นพุ่งขึ้นเป็น 72% จากความผันผวนของตลาด',
+                            'คำนวณคำสั่งขายทำกำไรหุ้น ฿42,000 เพื่อซื้อตราสารหนี้ชดเชย',
+                            `ผ่านเกณฑ์ Guardrails (ไม่เกิน ฿${personalState.hitlLimit.toLocaleString('th-TH')})`,
+                            'ส่งคำสั่ง Rebalance ผ่าน Wealth API พอร์ตกลับสู่สมดุล 60:40'
+                        ],
+                        'Auto Rebalanced',
+                        'indigo'
+                    );
+                }
+            }
+
+            if (type === 'creditbill') {
+                const bill = 18500;
+                personalState.credit = bill;
+                refreshPersonalUI();
+
+                if (!autoOn) {
+                    addPersonalReasoningLog(
+                        '(ค) แจ้งเตือนครบกำหนดชำระบัตรเครดิต ฿18,500',
+                        [
+                            'ตรวจพบบิลบัตรเครดิต ฿18,500 ครบกำหนดชำระในอีก 3 วัน',
+                            'เตรียมแผนไถ่ถอนกองทุนตลาดเงิน ฿18,500 เพื่อชำระเต็มจำนวน',
+                            'สวิตช์ชำระบิลอัตโนมัติถูกปิดอยู่',
+                            'แจ้งเตือนให้เจ้าของบัญชีชำระด้วยตนเองเพื่อเลี่ยงดอกเบี้ย 16%'
+                        ],
+                        'Manual Payment',
+                        'amber'
+                    );
+                    return;
+                }
+
+                if (bill > personalState.hitlLimit) {
+                    personalState.pendingAction = { type: 'creditbill', amount: bill };
+                    document.getElementById('p-hitl-desc').textContent =
+                        `ใกล้ครบกำหนดชำระบัตรเครดิต ฿18,500 Agent วางแผนดึงเงินจากกองทุนตลาดเงินมาจ่ายเต็มจำนวน แต่เกินวงเงินอัตโนมัติ (฿${personalState.hitlLimit.toLocaleString('th-TH')})`;
+                    document.getElementById('p-hitl-modal').classList.remove('hidden');
+                } else {
+                    personalState.mmf -= bill;
+                    personalState.credit = 0;
+                    refreshPersonalUI();
+
+                    addPersonalReasoningLog(
+                        '(ค) ชำระบัตรเครดิตเต็มจำนวน ฿18,500 อัตโนมัติสำเร็จ',
+                        [
+                            'ตรวจพบยอดบัตรเครดิต ฿18,500 ใกล้ครบกำหนดชำระในอีก 3 วัน',
+                            'วางแผนไถ่ถอนกองทุนตลาดเงิน ฿18,500 (T+0) เพื่อรักษาเงินสดในออมทรัพย์',
+                            `ยอด ฿18,500 อยู่ภายใต้เกณฑ์ Guardrails (ไม่เกิน ฿${personalState.hitlLimit.toLocaleString('th-TH')})`,
+                            'ชำระเต็มจำนวนเรียบร้อย ประหยัดดอกเบี้ยผิดนัด 16% ต่อปี'
+                        ],
+                        'Bill Paid Auto',
+                        'emerald'
+                    );
+                }
+            }
+        }
+
+        function resolvePersonalHitl(approved) {
+            document.getElementById('p-hitl-modal').classList.add('hidden');
+            const act = personalState.pendingAction;
+            if (!act) return;
+
+            if (approved) {
+                if (act.type === 'salary_sweep') {
+                    personalState.savings -= act.amount;
+                    personalState.mmf += act.amount;
+                    refreshPersonalUI();
+                } else if (act.type === 'rebalance') {
+                    document.getElementById('p-robo-alloc').textContent = 'หุ้น 60% : ตราสารหนี้ 40%';
+                    document.getElementById('p-robo-status').textContent = 'ปรับสมดุลแล้ว';
+                } else if (act.type === 'creditbill') {
+                    personalState.mmf -= act.amount;
+                    personalState.credit = 0;
+                    refreshPersonalUI();
+                }
+
+                addPersonalReasoningLog(
+                    `อนุมัติด้วย Biometric สำเร็จ — ดำเนินการยอด ฿${act.amount.toLocaleString('th-TH')}`,
+                    [
+                        'รับสัญญาณยืนยันตัวตน Biometric Approve จากเจ้าของบัญชี',
+                        'ทบทวนแผนการทำธุรกรรมที่พักไว้ในคิว',
+                        'ปลดล็อก Guardrail ชั่วคราวสำหรับรายการนี้โดยเฉพาะ',
+                        `ดำเนินการโอน/ปรับพอร์ตมูลค่า ฿${act.amount.toLocaleString('th-TH')} เสร็จสมบูรณ์`
+                    ],
+                    'Biometric Verified',
+                    'emerald'
+                );
+            } else {
+                addPersonalReasoningLog(
+                    `เจ้าของบัญชีปฏิเสธรายการ ฿${act.amount.toLocaleString('th-TH')}`,
+                    [
+                        'รับคำสั่งปฏิเสธจากเจ้าของบัญชี',
+                        'ยกเลิกคำสั่งโอนเงินและคืนสถานะพอร์ตสู่ค่าเริ่มต้น',
+                        'บันทึกประวัติการปฏิเสธเพื่อปรับปรุงความแม่นยำของ AI',
+                        'ไม่มีการเคลื่อนย้ายเงินออกจากบัญชี'
+                    ],
+                    'Rejected by User',
+                    'rose'
+                );
+            }
+            personalState.pendingAction = null;
+        }
+
+        // Sub-tab 1.2 Interactive Functions
+        function updateEmergencySimulator(monthlyExp) {
+            const exp = parseInt(monthlyExp, 10);
+            const target = exp * 6;
+            const currentSaved = 205000; // 85k savings + 120k mmf
+            const pct = Math.min(100, (currentSaved / target) * 100);
+            const remaining = Math.max(0, target - currentSaved);
+            const monthsLeft = (remaining / 16000).toFixed(1);
+
+            document.getElementById('ef-monthly-exp').textContent = `฿${exp.toLocaleString('th-TH')}`;
+            document.getElementById('ef-target-val').textContent = `฿${target.toLocaleString('th-TH')}`;
+            document.getElementById('ef-pct-text').textContent = `${pct.toFixed(1)}%`;
+            document.getElementById('ef-progress-bar').style.width = `${pct}%`;
+
+            const badge = document.getElementById('ef-status-badge');
+            const eta = document.getElementById('ef-eta-text');
+            if (pct >= 100) {
+                badge.textContent = 'บรรลุเป้าหมาย 100% แล้ว';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                eta.textContent = 'ยอดเยี่ยม! คุณมีเงินสำรองฉุกเฉินครบ 6 เดือนเรียบร้อยแล้ว';
+            } else {
+                badge.textContent = `สำเร็จแล้ว ${Math.round(pct)}%`;
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+                eta.textContent = `ขาดอีก ฿${remaining.toLocaleString('th-TH')} (คาดว่าจะครบในอีก ${monthsLeft} เดือน)`;
+            }
+        }
+
+        function executeCoachAction(type) {
+            if (type === 'sub') {
+                const btn = document.getElementById('btn-coach-sub');
+                btn.disabled = true;
+                btn.className = 'w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5';
+                btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Agent ระงับการตัดบัตรอัตโนมัติเรียบร้อยแล้ว</span>';
+                lucide.createIcons();
+            } else if (type === 'tax') {
+                const btn = document.getElementById('btn-coach-tax');
+                btn.disabled = true;
+                btn.className = 'w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5';
+                btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>ส่งคำสั่งซื้อกองทุน Thai ESG ฿50,000 สำเร็จ</span>';
+                if (personalState.mmf >= 50000) {
+                    personalState.mmf -= 50000;
+                    personalState.robo += 50000;
+                    refreshPersonalUI();
+                }
+                lucide.createIcons();
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // MODE 2: BUSINESS & ENTERPRISE SUB-TABS & LOGIC
+        // -------------------------------------------------------------------------
+        function switchBusinessTab(idx) {
+            for (let i = 1; i <= 3; i++) {
+                const sec = document.getElementById(`b-tab-${i}`);
+                const btn = document.getElementById(`b-tab-btn-${i}`);
+                if (i === idx) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-xs transition';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                }
+            }
+            if (idx === 1) renderBizForecastChart(bizSpikeSimulated);
+            if (idx === 2) updateSmeCreditScore();
+            if (idx === 3) runBizFraudSim(currentBizFraudScenario);
+        }
+
+        // Sub-tab 2.1: Autonomous Treasury & SME Cashflow
+        let bizSpikeSimulated = false;
+
+        function renderBizForecastChart(withSpike) {
+            const container = document.getElementById('biz-chart-content');
+            if (!container) return;
+
+            if (!withSpike) {
+                // Normal healthy cashflow curve above 0 line (y=150)
+                container.innerHTML = `
+                    <path d="M 60 95 Q 140 85, 220 90 T 380 75 T 565 60 L 565 150 L 60 150 Z" fill="rgba(16, 185, 129, 0.12)" />
+                    <path d="M 60 95 Q 140 85, 220 90 T 380 75 T 565 60" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="60" cy="95" r="4" fill="#059669"/>
+                    <circle cx="220" cy="90" r="4" fill="#059669"/>
+                    <circle cx="380" cy="75" r="4" fill="#059669"/>
+                    <circle cx="565" cy="60" r="5" fill="#059669"/>
+                    <text x="545" y="48" text-anchor="end" fill="#059669" font-size="11" font-weight="bold" font-family="JetBrains Mono">+฿285,000</text>
+                `;
+            } else {
+                // Shows dip to -150k on Day 7 (red dashed) vs AI Bridged curve (emerald solid)
+                container.innerHTML = `
+                    <!-- Unmanaged Deficit Dip (Red Dashed) -->
+                    <path d="M 60 95 C 120 110, 150 198, 195 198 C 245 198, 285 115, 340 85 T 565 55" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,5"/>
+                    <circle cx="195" cy="198" r="5" fill="#f43f5e"/>
+                    <rect x="135" y="168" width="120" height="20" rx="6" fill="#ffe4e6" stroke="#fda4af"/>
+                    <text x="195" y="181" text-anchor="middle" fill="#be123c" font-size="10" font-weight="bold" font-family="JetBrains Mono">ขาดมือ -฿150,000</text>
+
+                    <!-- AI Autonomous Bridged Curve (Emerald Solid) -->
+                    <path d="M 60 95 C 120 105, 155 138, 195 138 C 245 138, 285 95, 340 78 T 565 52" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="195" cy="138" r="5" fill="#059669"/>
+                    <rect x="135" y="108" width="125" height="20" rx="6" fill="#d1fae5" stroke="#6ee7b7"/>
+                    <text x="195" y="121" text-anchor="middle" fill="#065f46" font-size="10" font-weight="bold">AI เติมสภาพคล่องทันเวลา</text>
+                `;
+            }
+        }
+
+        function simulateBizLiquiditySpike() {
+            bizSpikeSimulated = true;
+            renderBizForecastChart(true);
+
+            document.getElementById('biz-liquidity-badge').textContent = 'AI ปิดช่องว่างสภาพคล่องสำเร็จ';
+            document.getElementById('biz-liquidity-badge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+            document.getElementById('biz-credit-used').innerHTML = '฿150,000.00 <span class="text-xs font-normal text-slate-400">/ ฿500k</span>';
+            document.getElementById('biz-credit-status').textContent = 'เบิกใช้อัตโนมัติ 7 วัน (ตั้งหักคืนอัตโนมัติวันที่ 14)';
+            document.getElementById('biz-credit-status').className = 'mt-2 text-[11px] text-indigo-700 font-semibold';
+            document.getElementById('biz-interest-saved').textContent = '฿6,120.00';
+
+            const logBox = document.getElementById('biz-treasury-log');
+            logBox.innerHTML = `
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                    <div class="flex items-center justify-between font-bold text-emerald-900">
+                        <span>1. พยากรณ์เงินสดขาดมือล่วงหน้า</span>
+                        <span class="font-mono text-[11px]">Day +7</span>
+                    </div>
+                    <p class="text-slate-700">พบใบสั่งซื้อวัตถุดิบด่วน ฿360,000 ในสัปดาห์หน้า ทำให้เงินสดขาดมือชั่วคราว <strong>฿150,000</strong> ก่อนที่ลูกหนี้การค้าจะโอนเข้าในวันที่ 14</p>
+                </div>
+                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                    <div class="flex items-center justify-between font-bold text-indigo-900">
+                        <span>2. เบิกวงเงินต้นทุนต่ำสุด & ตั้งหักคืนอัตโนมัติ</span>
+                        <span class="font-mono text-[11px]">6.5% ต่อปี</span>
+                    </div>
+                    <p class="text-slate-700">Agent ดึงวงเงิน Revolving ฿150,000 สำรองจ่ายซัพพลายเออร์ (รักษาส่วนลดเงินสด 3%) และตั้งคำสั่ง <strong>Auto-Sweep Repay</strong> ปิดวงเงินทันทีที่ลูกหนี้โอนเข้า เสียดอกเบี้ยเพียง ฿187 (ประหยัดกว่ากู้นอกระบบ/เบิกเกินบัญชีปกติกว่า ฿1,270)</p>
+                </div>
+            `;
+        }
+
+        // Sub-tab 2.2: SME AI Alternative Credit Scoring & XAI
+        function applySmePreset() {
+            document.getElementById('sme-in-bills').value = 95;
+            document.getElementById('sme-in-sales').value = 340000;
+            document.getElementById('sme-in-cf').value = 90;
+            document.getElementById('sme-in-dti').value = 25;
+            updateSmeCreditScore();
+        }
+
+        function updateSmeCreditScore() {
+            const bills = parseInt(document.getElementById('sme-in-bills').value, 10);
+            const sales = parseInt(document.getElementById('sme-in-sales').value, 10);
+            const cf = parseInt(document.getElementById('sme-in-cf').value, 10);
+            const dti = parseInt(document.getElementById('sme-in-dti').value, 10);
+
+            document.getElementById('sme-val-bills').textContent = `${bills}%`;
+            document.getElementById('sme-val-sales').textContent = `฿${sales.toLocaleString('th-TH')}`;
+            document.getElementById('sme-val-cf').textContent = `${cf}%`;
+            document.getElementById('sme-val-dti').textContent = `${dti}%`;
+
+            const base = 550;
+            const impactBills = Math.round((bills - 50) * 1.4); // -70 to +70
+            const impactSales = Math.round(((sales - 10000) / 490000) * 115); // 0 to +115
+            const impactCf = Math.round((cf - 50) * 1.2); // -60 to +60
+            const impactDti = Math.round((35 - dti) * 1.7); // -76 to +42
+
+            let score = base + impactBills + impactSales + impactCf + impactDti;
+            score = Math.max(300, Math.min(850, score));
+
+            document.getElementById('sme-score-num').textContent = score;
+            const arc = document.getElementById('sme-gauge-arc');
+            const pct = (score - 300) / 550;
+            arc.style.strokeDashoffset = 251.2 - (pct * 251.2);
+
+            const pill = document.getElementById('sme-status-pill');
+            const limitEl = document.getElementById('sme-loan-limit');
+            const rateEl = document.getElementById('sme-interest-rate');
+            const noteEl = document.getElementById('sme-offer-note');
+
+            if (score >= 710) {
+                arc.setAttribute('stroke', '#059669');
+                pill.textContent = 'อนุมัติสินเชื่อ (Grade A)';
+                pill.className = 'mt-1 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                const limit = Math.min(1000000, Math.round((sales * 2.0 + 50000) / 10000) * 10000);
+                limitEl.textContent = `฿${limit.toLocaleString('th-TH')}`;
+                limitEl.className = 'text-lg sm:text-xl font-bold font-mono text-emerald-600 mt-0.5';
+                rateEl.textContent = '7.25%';
+                noteEl.textContent = 'ร้านค้ามีกระแสเงินสดดิจิทัลแข็งแกร่งและวินัยการชำระบิลสูง ผ่านเกณฑ์อนุมัติวงเงินหมุนเวียน SME ดอกเบี้ยพิเศษทันที';
+            } else if (score >= 610) {
+                arc.setAttribute('stroke', '#4f46e5');
+                pill.textContent = 'อนุมัติเบื้องต้น (Grade B)';
+                pill.className = 'mt-1 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+                const limit = Math.min(500000, Math.round((sales * 1.2 + 30000) / 10000) * 10000);
+                limitEl.textContent = `฿${limit.toLocaleString('th-TH')}`;
+                limitEl.className = 'text-lg sm:text-xl font-bold font-mono text-indigo-600 mt-0.5';
+                rateEl.textContent = '10.50%';
+                noteEl.textContent = 'ผ่านเกณฑ์สินเชื่อดิจิทัล SME หากรักษาความสม่ำเสมอของยอดขาย QR Code ต่อเนื่อง 3 เดือนสามารถขอเพิ่มวงเงินได้';
+            } else if (score >= 520) {
+                arc.setAttribute('stroke', '#d97706');
+                pill.textContent = 'อนุมัติวงเงินย่อย (Grade C)';
+                pill.className = 'mt-1 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+                limitEl.textContent = '฿50,000';
+                limitEl.className = 'text-lg sm:text-xl font-bold font-mono text-amber-600 mt-0.5';
+                rateEl.textContent = '15.00%';
+                noteEl.textContent = 'อนุมัติสินเชื่อเพื่อเสริมสภาพคล่องระยะสั้น แนะนำลดอัตราส่วนหนี้ต่อรายได้ (DTI) เพื่อรับอัตราดอกเบี้ยที่ต่ำลง';
+            } else {
+                arc.setAttribute('stroke', '#e11d48');
+                pill.textContent = 'ยังไม่ผ่านเกณฑ์ (Grade D)';
+                pill.className = 'mt-1 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+                limitEl.textContent = '฿0 (ไม่ผ่านเกณฑ์)';
+                limitEl.className = 'text-lg sm:text-xl font-bold font-mono text-rose-600 mt-0.5';
+                rateEl.textContent = '-';
+                noteEl.textContent = 'ภาระหนี้ต่อรายได้สูงเกินเกณฑ์หรือวินัยการชำระบิลมีความล่าช้า ระบบแนะนำปรับปรุงกระแสเงินสดก่อนยื่นขอใหม่';
+            }
+
+            const factors = [
+                { label: '(1) วินัยการจ่ายบิลค่าน้ำ/ไฟ/โทรศัพท์', val: impactBills },
+                { label: '(2) ยอดขายผ่าน QR Code / E-Commerce', val: impactSales },
+                { label: '(3) ความสม่ำเสมอของกระแสเงินสดเข้าบัญชี', val: impactCf },
+                { label: '(4) อัตราส่วนภาระหนี้ต่อรายได้ (DTI)', val: impactDti }
+            ];
+
+            document.getElementById('sme-xai-bars').innerHTML = factors.map(item => {
+                const pos = item.val >= 0;
+                const sign = pos ? '+' : '';
+                const width = Math.min(100, Math.abs(item.val));
+                const barCls = pos ? 'bg-emerald-500' : 'bg-rose-500';
+                const txtCls = pos ? 'text-emerald-700' : 'text-rose-600';
+
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-medium text-slate-800">${item.label}</span>
+                            <span class="font-mono font-bold ${txtCls}">${sign}${item.val} คะแนน</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${barCls} rounded-full transition-all duration-300" style="width: ${width}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sub-tab 2.3: Real-Time Fraud & Mule Account Detection
+        let currentBizFraudScenario = 'normal';
+
+        function runBizFraudSim(type) {
+            currentBizFraudScenario = type;
+
+            document.querySelectorAll('.bfraud-btn').forEach(btn => {
+                btn.className = 'bfraud-btn w-full p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition space-y-1';
+            });
+
+            const activeBtn = document.getElementById(`bfraud-btn-${type}`);
+            const card = document.getElementById('bf-decision-card');
+            const iconBox = document.getElementById('bf-status-icon');
+            const badge = document.getElementById('bf-badge');
+            const latency = document.getElementById('bf-latency');
+            const title = document.getElementById('bf-title');
+            const desc = document.getElementById('bf-desc');
+            const riskPct = document.getElementById('bf-risk-pct');
+            const graphTag = document.getElementById('bf-graph-tag');
+
+            const telDev = document.getElementById('bf-tel-device');
+            const telTime = document.getElementById('bf-tel-time');
+            const telTouch = document.getElementById('bf-tel-touch');
+            const telGraph = document.getElementById('bf-tel-graph');
+
+            if (type === 'normal') {
+                activeBtn.className = 'bfraud-btn w-full p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-left transition space-y-1';
+                card.className = 'fintech-card rounded-2xl p-5 border-l-4 border-l-emerald-500 transition-all';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
+                iconBox.innerHTML = '<i data-lucide="shield-check" class="w-7 h-7"></i>';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                badge.textContent = 'ผ่านฉลุย (APPROVED)';
+                latency.textContent = '12 ms';
+                title.textContent = 'ธุรกรรมปลอดภัย อนุมัติทันที';
+                desc.textContent = 'สอดคล้องกับประวัติการชำระเงินคู่ค้าและอุปกรณ์ที่ใช้งานเป็นประจำ';
+                riskPct.textContent = '4%';
+                riskPct.className = 'text-3xl font-bold font-mono text-emerald-600';
+                graphTag.textContent = 'Verified Direct Path';
+                graphTag.className = 'text-[11px] font-mono font-semibold text-emerald-700';
+
+                telDev.textContent = 'เครื่องเดิมที่ลงทะเบียน';
+                telDev.className = 'font-semibold text-emerald-700 mt-0.5';
+                telTime.textContent = '14:20 น. • พิกัดปกติ';
+                telTime.className = 'font-semibold text-emerald-700 mt-0.5';
+                telTouch.textContent = 'ปกติ (Human Pattern)';
+                telTouch.className = 'font-semibold text-emerald-700 mt-0.5';
+                telGraph.textContent = 'คู่ค้ายืนยันตัวตนแล้ว';
+                telGraph.className = 'font-semibold text-emerald-700 mt-0.5';
+
+                renderBizFraudGraph('normal');
+            }
+
+            if (type === 'anomaly') {
+                activeBtn.className = 'bfraud-btn w-full p-4 rounded-xl border-2 border-amber-500 bg-amber-50/60 text-left transition space-y-1';
+                card.className = 'fintech-card rounded-2xl p-5 border-l-4 border-l-amber-500 transition-all';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0';
+                iconBox.innerHTML = '<i data-lucide="scan-face" class="w-7 h-7"></i>';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+                badge.textContent = 'ระงับชั่วคราว: Step-up Auth (สแกนใบหน้า)';
+                latency.textContent = '14 ms';
+                title.textContent = 'ตรวจพบความผิดปกติช่วงตี 3 จากมือถือเครื่องใหม่';
+                desc.textContent = 'ระบบสั่งพักรายการ ฿85,000 ชั่วคราว และบังคับยืนยันตัวตนด้วยใบหน้า (Biometric) ก่อนโอน';
+                riskPct.textContent = '74%';
+                riskPct.className = 'text-3xl font-bold font-mono text-amber-600';
+                graphTag.textContent = 'Step-up Verification Held';
+                graphTag.className = 'text-[11px] font-mono font-semibold text-amber-700';
+
+                telDev.textContent = 'มือถือเครื่องใหม่ (ไม่เคยพบ)';
+                telDev.className = 'font-semibold text-rose-600 mt-0.5';
+                telTime.textContent = '03:15 น. • นอกพื้นที่ประจำ';
+                telTime.className = 'font-semibold text-amber-700 mt-0.5';
+                telTouch.textContent = 'Copy-Paste เลขบัญชี';
+                telTouch.className = 'font-semibold text-amber-700 mt-0.5';
+                telGraph.textContent = 'ไม่เคยมีประวัติโอนร่วมกัน';
+                telGraph.className = 'font-semibold text-amber-700 mt-0.5';
+
+                renderBizFraudGraph('anomaly');
+            }
+
+            if (type === 'mule') {
+                activeBtn.className = 'bfraud-btn w-full p-4 rounded-xl border-2 border-rose-500 bg-rose-50/70 text-left transition space-y-1';
+                card.className = 'fintech-card rounded-2xl p-5 border-l-4 border-l-rose-600 bg-rose-50/30 transition-all';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 animate-pulse';
+                iconBox.innerHTML = '<i data-lucide="shield-ban" class="w-7 h-7"></i>';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+                badge.textContent = 'บล็อกธุรกรรมทันที (BLOCKED)';
+                latency.textContent = '16 ms';
+                title.textContent = 'ตรวจพบเครือข่ายบัญชีม้า 4 ทอด! สกัดกั้นสำเร็จ';
+                desc.textContent = 'Graph Analytics พบเส้นทางเงินบัญชีปลายทางเชื่อมโยงบัญชีม้าแถว 1–3 ระบบระงับการโอน ฿140,000 ทันที';
+                riskPct.textContent = '98%';
+                riskPct.className = 'text-3xl font-bold font-mono text-rose-600';
+                graphTag.textContent = '4-Hop Mule Ring Blocked';
+                graphTag.className = 'text-[11px] font-mono font-semibold text-rose-600';
+
+                telDev.textContent = 'ตรวจพบแอปควบคุมหน้าจอ';
+                telDev.className = 'font-semibold text-rose-600 mt-0.5';
+                telTime.textContent = 'โอนออกทันทีหลังเงินเข้า';
+                telTime.className = 'font-semibold text-rose-600 mt-0.5';
+                telTouch.textContent = 'ผิดปกติ (Remote Overlay)';
+                telTouch.className = 'font-semibold text-rose-600 mt-0.5';
+                telGraph.textContent = 'เชื่อมโยงบัญชีม้า 4 ทอด!';
+                telGraph.className = 'font-semibold text-rose-600 mt-0.5';
+
+                renderBizFraudGraph('mule');
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderBizFraudGraph(type) {
+            const edges = document.getElementById('bf-svg-edges');
+            const nodes = document.getElementById('bf-svg-nodes');
+
+            if (type === 'normal') {
+                edges.innerHTML = `
+                    <line x1="140" y1="120" x2="470" y2="120" stroke="#10b981" stroke-width="3" stroke-dasharray="6,6" class="animate-flow"/>
+                    <rect x="260" y="100" width="90" height="22" rx="6" fill="#064e3b" stroke="#10b981"/>
+                    <text x="305" y="114" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="JetBrains Mono">฿12,000.00</text>
+                `;
+                nodes.innerHTML = `
+                    <circle cx="140" cy="120" r="28" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+                    <text x="140" y="124" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">บัญชีต้นทาง</text>
+                    <text x="140" y="164" text-anchor="middle" fill="#94a3b8" font-size="10">SME Smart Biz</text>
+
+                    <circle cx="470" cy="120" r="28" fill="#064e3b" stroke="#10b981" stroke-width="3"/>
+                    <text x="470" y="124" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">คู่ค้าปกติ</text>
+                    <text x="470" y="164" text-anchor="middle" fill="#6ee7b7" font-size="10">Verified Supplier</text>
+                `;
+            }
+
+            if (type === 'anomaly') {
+                edges.innerHTML = `
+                    <line x1="120" y1="120" x2="310" y2="120" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,6" class="animate-flow"/>
+                    <line x1="310" y1="120" x2="500" y2="120" stroke="#475569" stroke-width="2" stroke-dasharray="4,4"/>
+                    <rect x="170" y="94" width="80" height="20" rx="6" fill="#451a03" stroke="#f59e0b"/>
+                    <text x="210" y="107" text-anchor="middle" fill="#fcd34d" font-size="10" font-family="JetBrains Mono">฿85,000</text>
+                `;
+                nodes.innerHTML = `
+                    <circle cx="120" cy="120" r="26" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+                    <text x="120" y="124" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">บัญชีต้นทาง</text>
+
+                    <rect x="265" y="96" width="90" height="48" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="310" y="117" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">STEP-UP AUTH</text>
+                    <text x="310" y="132" text-anchor="middle" fill="#fde68a" font-size="9">บังคับสแกนใบหน้า</text>
+
+                    <circle cx="500" cy="120" r="26" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                    <text x="500" y="124" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="bold">ปลายทางใหม่</text>
+                `;
+            }
+
+            if (type === 'mule') {
+                edges.innerHTML = `
+                    <!-- Blocked Initial Link -->
+                    <line x1="70" y1="120" x2="185" y2="120" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5,5"/>
+                    <circle cx="128" cy="120" r="13" fill="#881337" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="128" y="124" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">✕</text>
+
+                    <!-- Blinking Red Mule Chain (4 Hops: Origin -> Mule 1 -> Mule 2 -> Mule 3 -> Boss) -->
+                    <line x1="185" y1="120" x2="305" y2="65" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,5" class="animate-flow animate-pulse-fast"/>
+                    <line x1="185" y1="120" x2="305" y2="175" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,5" class="animate-flow animate-pulse-fast"/>
+                    <line x1="305" y1="65" x2="425" y2="120" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,5" class="animate-flow animate-pulse-fast"/>
+                    <line x1="305" y1="175" x2="425" y2="120" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,5" class="animate-flow animate-pulse-fast"/>
+                    <line x1="425" y1="120" x2="545" y2="120" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5,5" class="animate-flow animate-pulse-fast"/>
+                `;
+                nodes.innerHTML = `
+                    <!-- Origin -->
+                    <circle cx="70" cy="120" r="24" fill="#1e1b4b" stroke="#6366f1" stroke-width="3"/>
+                    <text x="70" y="124" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">ต้นทาง</text>
+                    <text x="70" y="158" text-anchor="middle" fill="#34d399" font-size="9">ระงับทันเวลา</text>
+
+                    <!-- Mule Row 1 -->
+                    <circle cx="185" cy="120" r="22" fill="#4c0519" stroke="#f43f5e" stroke-width="2.5"/>
+                    <text x="185" y="123" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="bold">ม้าแถว 1</text>
+
+                    <!-- Mule Row 2 (2 nodes) -->
+                    <circle cx="305" cy="65" r="20" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="305" y="68" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="bold">ม้าแถว 2A</text>
+
+                    <circle cx="305" cy="175" r="20" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="305" y="178" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="bold">ม้าแถว 2B</text>
+
+                    <!-- Mule Row 3 -->
+                    <circle cx="425" cy="120" r="22" fill="#4c0519" stroke="#f43f5e" stroke-width="2.5"/>
+                    <text x="425" y="123" text-anchor="middle" fill="#fda4af" font-size="9" font-weight="bold">ม้าแถว 3</text>
+
+                    <!-- Final Destination (Cashout) -->
+                    <circle cx="545" cy="120" r="25" fill="#881337" stroke="#f43f5e" stroke-width="3"/>
+                    <text x="545" y="118" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">ปลายทาง</text>
+                    <text x="545" y="130" text-anchor="middle" fill="#fda4af" font-size="8">(Blacklist)</text>
+                `;
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // GLOBAL RESET FUNCTION
+        // -------------------------------------------------------------------------
+        function resetAllSandboxes() {
+            // Reset Mode 1
+            personalState = {
+                savings: 85000,
+                mmf: 120000,
+                robo: 350000,
+                credit: 18500,
+                hitlLimit: 25000,
+                pendingAction: null
+            };
+            document.getElementById('p-hitl-slider').value = 25000;
+            updatePersonalHitl(25000);
+            document.getElementById('p-rule-sweep').checked = true;
+            document.getElementById('p-rule-auto').checked = true;
+            document.getElementById('p-robo-alloc').textContent = 'หุ้น 60% : ตราสารหนี้ 40%';
+            document.getElementById('p-robo-status').textContent = 'สมดุล';
+            refreshPersonalUI();
+            clearPersonalLog();
+
+            // Reset Mode 2.1
+            bizSpikeSimulated = false;
+            renderBizForecastChart(false);
+            document.getElementById('biz-liquidity-badge').textContent = 'สภาพคล่องปกติ';
+            document.getElementById('biz-liquidity-badge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            document.getElementById('biz-credit-used').innerHTML = '฿0.00 <span class="text-xs font-normal text-slate-400">/ ฿500k</span>';
+            document.getElementById('biz-credit-status').textContent = 'พร้อมเบิกใช้อัตโนมัติ (ดอกเบี้ย 6.5%/ปี)';
+            document.getElementById('biz-credit-status').className = 'mt-2 text-[11px] text-emerald-700 font-medium';
+            document.getElementById('biz-interest-saved').textContent = '฿4,850.00';
+
+            // Reset Mode 2.2
+            document.getElementById('sme-in-bills').value = 90;
+            document.getElementById('sme-in-sales').value = 220000;
+            document.getElementById('sme-in-cf').value = 82;
+            document.getElementById('sme-in-dti').value = 30;
+            updateSmeCreditScore();
+
+            // Reset Mode 2.3
+            runBizFraudSim('normal');
+        }
+
+        // Initial Render on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshPersonalUI();
+            updateEmergencySimulator(40000);
+            renderBizForecastChart(false);
+            updateSmeCreditScore();
+            runBizFraudSim('normal');
+        });
+    </script>
+</body>
+</html>
